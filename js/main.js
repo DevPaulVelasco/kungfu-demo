@@ -111,9 +111,8 @@ function initializeSidebar() {
                     localStorage.removeItem('currentUser');
                     localStorage.removeItem('currentUserRole');
                     
-                    // --- CORRECCIÓN DE RUTA DE LOGOUT ---
-                    // Redirige al login (un nivel arriba, fuera de la carpeta /html)
-                    window.location.href = '../html/index.html'; 
+                    
+                    window.location.href = 'http://54.237.79.189/'; 
                 }
             });
         });

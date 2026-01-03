@@ -1,9 +1,4 @@
-// Importar 'api' desde apiService.js (requiere type="module" en HTML)
-import { api } from './apiService.js';
 
-// ============================================
-// VARIABLES GLOBALES
-// ============================================
 let todosLosRepartosCache = [];
 let debugMode = true; // Cambiar a false en producción
 

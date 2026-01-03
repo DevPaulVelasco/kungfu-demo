@@ -1,4 +1,3 @@
-import { api } from './apiService.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
@@ -35,73 +34,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-/**
- * Maneja el evento de login llamando al servicio de la API y verificando la respuesta.
- */
+
 async function handleLogin() {
     const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value.trim();
+    // No validamos contraseña real para la demo
 
-    // Validar que no estén vacíos
-    if (!username || !password) {
+    if (!username) {
         Swal.fire({
             icon: 'warning',
-            title: 'Campos Vacíos',
-            text: 'Por favor completa el usuario y la contraseña.',
+            title: 'Campo Vacío',
+            text: 'Por favor ingresa un nombre de usuario para la demo.',
             confirmButtonColor: '#d90429'
         });
         return;
     }
 
-    try {
-        // Llama a nuestro servicio centralizado para obtener la respuesta de la API
-        const response = await api.login(username, password);
-        
-        console.log('Respuesta de login:', response);
+    console.log('Iniciando modo DEMO...');
 
-        // Verifica si el login fue exitoso según el 'status' de la respuesta
-        if (response.status === 'success' && response.data) {
-            const empleado = response.data;
-            
-            console.log("Login exitoso para:", empleado.nombre, "con rol:", empleado.rol);
+    // Simulamos datos de usuario exitosos
+    const empleadoDemo = {
+        nombre: username, // Usamos el nombre que escribiste
+        rol: "Administrador (Demo)"
+    };
 
-            // Guarda los datos en localStorage para usarlos en otras páginas
-            localStorage.setItem('currentUser', empleado.nombre);
-            localStorage.setItem('currentUserRole', empleado.rol);
+    // Guardamos en localStorage para que el Dashboard muestre el nombre
+    localStorage.setItem('currentUser', empleadoDemo.nombre);
+    localStorage.setItem('currentUserRole', empleadoDemo.rol);
 
-            // Muestra la alerta de bienvenida y redirige
-            await Swal.fire({
-                icon: 'success',
-                title: `¡Bienvenido, ${empleado.nombre}!`,
-                text: 'Serás redirigido en un momento.',
-                timer: 2000,
-                showConfirmButton: false,
-                allowOutsideClick: false
-            });
-            
-            window.location.href = './bitacora.html';
-
-        } else {
-            // Si el status no es 'success', extraer el mensaje de error
-            const errorMessage = response.message || 'Error desconocido en el servidor. Intenta de nuevo.';
-            console.error('Error de login:', errorMessage);
-            
-            Swal.fire({
-                icon: 'error',
-                title: 'Acceso Denegado',
-                text: errorMessage,
-                confirmButtonColor: '#d90429'
-            });
-        }
-
-    } catch (error) {
-        // Este bloque atrapa errores inesperados
-        console.error('Excepción en login:', error);
-        Swal.fire({
-            icon: 'error',
-            title: 'Error del Sistema',
-            text: 'Ocurrió un error inesperado. Intenta de nuevo.',
-            confirmButtonColor: '#d90429'
-        });
-    }
+    // Muestra la alerta de bienvenida
+    await Swal.fire({
+        icon: 'success',
+        title: `¡Bienvenido a la Demo, ${empleadoDemo.nombre}!`,
+        text: 'Ingresando al sistema...',
+        timer: 1500,
+        showConfirmButton: false,
+        allowOutsideClick: false
+    });
+    
+    // Redirección directa
+    window.location.href = './bitacora.html';
 }

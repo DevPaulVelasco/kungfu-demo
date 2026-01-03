@@ -1,7 +1,5 @@
-import { api } from './apiService.js';
-
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("=== PÁGINA REPORTES CARGADA ===");
+    console.log("=== PÁGINA REPORTES CARGADA (MODO DEMO) ===");
 
     // ============================================
     // ELEMENTOS DEL DOM
@@ -28,18 +26,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function generarColores(cantidad) {
         const coloresBase = [
-            '#d90429',
-            '#ff6b6b',
-            '#ffa94d',
-            '#51cf66',
-            '#47b881',
-            '#3291ff',
-            '#7c3aed',
-            '#ec4899',
-            '#f43f5e',
-            '#f59e0b'
+            '#d90429', '#ff6b6b', '#ffa94d', '#51cf66', '#47b881',
+            '#3291ff', '#7c3aed', '#ec4899', '#f43f5e', '#f59e0b'
         ];
-
         let colores = [];
         for (let i = 0; i < cantidad; i++) {
             colores.push(coloresBase[i % coloresBase.length]);
@@ -65,13 +54,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (i === 0) option.selected = true;
             añoSelect.appendChild(option);
         }
-
         // Establecer mes actual
         mesSelect.value = mesActual;
     }
 
     // ============================================
-    // CARGAR ESTADÍSTICAS
+    // CARGAR ESTADÍSTICAS (MODIFICADO PARA DEMO)
     // ============================================
 
     async function cargarEstadisticas() {
@@ -81,54 +69,67 @@ document.addEventListener('DOMContentLoaded', () => {
         btnCargar.disabled = true;
         btnCargar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cargando...';
 
-        try {
-            // Obtener estadísticas
-            const responseEstad = await api.callApi('get_estadisticas_repartidores', 'POST', { mes, año });
-            if (responseEstad.status !== 'success') {
-                throw new Error(responseEstad.message || 'Error al cargar estadísticas');
+        // Simulamos un pequeño retraso para que parezca real
+        setTimeout(() => {
+            try {
+                // ----------------------------------------------------
+                // 1. DATOS FALSOS PARA LA TABLA Y GRÁFICAS
+                // ----------------------------------------------------
+                // Aquí inventamos datos para que el reclutador vea movimiento
+                const datosDemo = [
+                    { nombre: "Carlos Veloz", repartos: 45, tarifa_viaje: 2250, ganancia_repartidor: 1800, ganancia_empresa: 450 },
+                    { nombre: "Moto 01 (Juan)", repartos: 38, tarifa_viaje: 1900, ganancia_repartidor: 1520, ganancia_empresa: 380 },
+                    { nombre: "Roberto Flash", repartos: 32, tarifa_viaje: 1600, ganancia_repartidor: 1280, ganancia_empresa: 320 },
+                    { nombre: "Repartidor Extra", repartos: 15, tarifa_viaje: 750, ganancia_repartidor: 600, ganancia_empresa: 150 }
+                ];
+
+                estadisticasActuales = datosDemo;
+
+                // ----------------------------------------------------
+                // 2. DATOS FALSOS PARA LAS TARJETAS DE COMPARATIVA
+                // ----------------------------------------------------
+                const comparativaDemo = {
+                    totales_actual: {
+                        repartos: 130,
+                        ganancia_repartidores: 5200
+                    },
+                    totales_anterior: {
+                        repartos: 110,
+                        ganancia_repartidores: 4400
+                    },
+                    diferencias: {
+                        repartos_pct: 18.2, // Positivo para que se vea verde
+                        ganancia_pct: 15.5
+                    }
+                };
+
+                // Ejecutamos las funciones de renderizado con los datos falsos
+                actualizarComparativa(comparativaDemo);
+                renderizarGraficos();
+                renderizarTabla();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Datos Actualizados',
+                    text: `Mostrando demo para ${mesSelect.options[mesSelect.selectedIndex].text} de ${año}`,
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+
+            } catch (error) {
+                console.error('Error:', error);
+                estadisticasActuales = [];
+                limpiarGraficos();
+                renderizarTabla();
+            } finally {
+                btnCargar.disabled = false;
+                btnCargar.innerHTML = '<i class="fas fa-chart-line"></i> Cargar Datos';
             }
-
-            estadisticasActuales = responseEstad.data || [];
-
-            // Obtener comparativas
-            const responseComp = await api.callApi('get_comparativas_meses', 'POST', {
-                mes_actual: mes,
-                año_actual: año
-            });
-
-            if (responseComp.status === 'success') {
-                actualizarComparativa(responseComp.data);
-            }
-
-            renderizarGraficos();
-            renderizarTabla();
-
-            Swal.fire({
-                icon: 'success',
-                title: '¡Éxito!',
-                text: `Datos cargados para ${mesSelect.options[mesSelect.selectedIndex].text} de ${año}`,
-                timer: 2000,
-                showConfirmButton: false
-            });
-
-        } catch (error) {
-            console.error('Error:', error);
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: error.message || 'No se pudieron cargar los datos'
-            });
-            estadisticasActuales = [];
-            limpiarGraficos();
-            renderizarTabla();
-        } finally {
-            btnCargar.disabled = false;
-            btnCargar.innerHTML = '<i class="fas fa-chart-line"></i> Cargar Datos';
-        }
+        }, 800); // Retraso de 0.8 segundos
     }
 
     // ============================================
-    // RENDERIZAR GRÁFICOS
+    // RENDERIZAR GRÁFICOS (ORIGINAL)
     // ============================================
 
     function renderizarGraficos() {
@@ -136,14 +137,14 @@ document.addEventListener('DOMContentLoaded', () => {
             limpiarGraficos();
             return;
         }
-
         renderizarGraficoPastel();
         renderizarGraficoBarras();
     }
 
     function renderizarGraficoPastel() {
-        const ctx = document.getElementById('chartRepartos').getContext('2d');
-        
+        const ctx = document.getElementById('chartRepartos');
+        if(!ctx) return; // Validación extra
+
         const labels = estadisticasActuales.map(e => e.nombre);
         const data = estadisticasActuales.map(e => e.repartos);
         const colores = generarColores(labels.length);
@@ -152,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
             chartRepartos.destroy();
         }
 
-        chartRepartos = new Chart(ctx, {
+        chartRepartos = new Chart(ctx.getContext('2d'), {
             type: 'doughnut',
             data: {
                 labels: labels,
@@ -169,13 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 plugins: {
                     legend: {
                         position: 'right',
-                        labels: {
-                            padding: 15,
-                            font: {
-                                family: "'Poppins', sans-serif",
-                                size: 12
-                            }
-                        }
+                        labels: { padding: 15, font: { family: "'Poppins', sans-serif", size: 12 } }
                     },
                     tooltip: {
                         callbacks: {
@@ -192,8 +187,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderizarGraficoBarras() {
-        const ctx = document.getElementById('chartGanancias').getContext('2d');
-        
+        const ctx = document.getElementById('chartGanancias');
+        if(!ctx) return;
+
         const labels = estadisticasActuales.map(e => e.nombre);
         const data = estadisticasActuales.map(e => e.ganancia_repartidor);
         const colores = generarColores(labels.length);
@@ -202,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
             chartGanancias.destroy();
         }
 
-        chartGanancias = new Chart(ctx, {
+        chartGanancias = new Chart(ctx.getContext('2d'), {
             type: 'bar',
             data: {
                 labels: labels,
@@ -219,48 +215,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 maintainAspectRatio: false,
                 indexAxis: 'y',
                 plugins: {
-                    legend: {
-                        display: true,
-                        labels: {
-                            font: {
-                                family: "'Poppins', sans-serif"
-                            }
-                        }
-                    },
+                    legend: { display: true, labels: { font: { family: "'Poppins', sans-serif" } } },
                     tooltip: {
                         callbacks: {
-                            label: function(context) {
-                                return '$' + formatearMoneda(context.parsed.x);
-                            }
+                            label: function(context) { return '$' + formatearMoneda(context.parsed.x); }
                         }
                     }
                 },
                 scales: {
-                    x: {
-                        ticks: {
-                            callback: function(value) {
-                                return '$' + formatearMoneda(value);
-                            }
-                        }
-                    }
+                    x: { ticks: { callback: function(value) { return '$' + formatearMoneda(value); } } }
                 }
             }
         });
     }
 
     function limpiarGraficos() {
-        if (chartRepartos) {
-            chartRepartos.destroy();
-            chartRepartos = null;
-        }
-        if (chartGanancias) {
-            chartGanancias.destroy();
-            chartGanancias = null;
-        }
+        if (chartRepartos) { chartRepartos.destroy(); chartRepartos = null; }
+        if (chartGanancias) { chartGanancias.destroy(); chartGanancias = null; }
     }
 
     // ============================================
-    // RENDERIZAR TABLA
+    // RENDERIZAR TABLA (ORIGINAL)
     // ============================================
 
     function renderizarTabla() {
@@ -296,21 +271,28 @@ document.addEventListener('DOMContentLoaded', () => {
             totalGananciaEmpresa += item.ganancia_empresa;
         });
 
-        document.getElementById('total-repartos').textContent = totalRepartos;
-        document.getElementById('total-tarifa').textContent = '$' + formatearMoneda(totalTarifa);
-        document.getElementById('total-ganancia-repartidor').textContent = '$' + formatearMoneda(totalGananciaRepartidor);
-        document.getElementById('total-ganancia-empresa').textContent = '$' + formatearMoneda(totalGananciaEmpresa);
+        const elTotalRepartos = document.getElementById('total-repartos');
+        if(elTotalRepartos) elTotalRepartos.textContent = totalRepartos;
+
+        const elTotalTarifa = document.getElementById('total-tarifa');
+        if(elTotalTarifa) elTotalTarifa.textContent = '$' + formatearMoneda(totalTarifa);
+
+        const elTotalGananciaRep = document.getElementById('total-ganancia-repartidor');
+        if(elTotalGananciaRep) elTotalGananciaRep.textContent = '$' + formatearMoneda(totalGananciaRepartidor);
+
+        const elTotalGananciaEmp = document.getElementById('total-ganancia-empresa');
+        if(elTotalGananciaEmp) elTotalGananciaEmp.textContent = '$' + formatearMoneda(totalGananciaEmpresa);
     }
 
     function limpiarTotales() {
-        document.getElementById('total-repartos').textContent = '-';
-        document.getElementById('total-tarifa').textContent = '-';
-        document.getElementById('total-ganancia-repartidor').textContent = '-';
-        document.getElementById('total-ganancia-empresa').textContent = '-';
+        ['total-repartos', 'total-tarifa', 'total-ganancia-repartidor', 'total-ganancia-empresa'].forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.textContent = '-';
+        });
     }
 
     // ============================================
-    // COMPARATIVA MESES
+    // COMPARATIVA MESES (ORIGINAL)
     // ============================================
 
     function actualizarComparativa(data) {
@@ -319,24 +301,30 @@ document.addEventListener('DOMContentLoaded', () => {
         const { totales_actual, totales_anterior, diferencias } = data;
 
         // Repartos
-        document.getElementById('comparativa-repartos-actual').textContent = 
-            `Mes actual: ${totales_actual.repartos}`;
-        document.getElementById('comparativa-repartos-anterior').textContent = 
-            `Mes anterior: ${totales_anterior.repartos}`;
+        const elRepActual = document.getElementById('comparativa-repartos-actual');
+        if(elRepActual) elRepActual.textContent = `Mes actual: ${totales_actual.repartos}`;
+        
+        const elRepAnterior = document.getElementById('comparativa-repartos-anterior');
+        if(elRepAnterior) elRepAnterior.textContent = `Mes anterior: ${totales_anterior.repartos}`;
         
         const pctRepartos = document.getElementById('comparativa-repartos-pct');
-        pctRepartos.textContent = `${diferencias.repartos_pct > 0 ? '+' : ''}${diferencias.repartos_pct}%`;
-        pctRepartos.className = `pct ${diferencias.repartos_pct >= 0 ? 'positive' : 'negative'}`;
+        if(pctRepartos) {
+            pctRepartos.textContent = `${diferencias.repartos_pct > 0 ? '+' : ''}${diferencias.repartos_pct}%`;
+            pctRepartos.className = `pct ${diferencias.repartos_pct >= 0 ? 'positive' : 'negative'}`;
+        }
 
         // Ganancias
-        document.getElementById('comparativa-ganancias-actual').textContent = 
-            `Mes actual: $${formatearMoneda(totales_actual.ganancia_repartidores)}`;
-        document.getElementById('comparativa-ganancias-anterior').textContent = 
-            `Mes anterior: $${formatearMoneda(totales_anterior.ganancia_repartidores)}`;
+        const elGanActual = document.getElementById('comparativa-ganancias-actual');
+        if(elGanActual) elGanActual.textContent = `Mes actual: $${formatearMoneda(totales_actual.ganancia_repartidores)}`;
+        
+        const elGanAnterior = document.getElementById('comparativa-ganancias-anterior');
+        if(elGanAnterior) elGanAnterior.textContent = `Mes anterior: $${formatearMoneda(totales_anterior.ganancia_repartidores)}`;
         
         const pctGanancia = document.getElementById('comparativa-ganancias-pct');
-        pctGanancia.textContent = `${diferencias.ganancia_pct > 0 ? '+' : ''}${diferencias.ganancia_pct}%`;
-        pctGanancia.className = `pct ${diferencias.ganancia_pct >= 0 ? 'positive' : 'negative'}`;
+        if(pctGanancia) {
+            pctGanancia.textContent = `${diferencias.ganancia_pct > 0 ? '+' : ''}${diferencias.ganancia_pct}%`;
+            pctGanancia.className = `pct ${diferencias.ganancia_pct >= 0 ? 'positive' : 'negative'}`;
+        }
     }
 
     // ============================================
@@ -352,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================
 
     inicializarSelectors();
+    // Cargamos las estadísticas falsas al inicio
     cargarEstadisticas();
 
 });

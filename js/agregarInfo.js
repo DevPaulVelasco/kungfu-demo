@@ -1,5 +1,3 @@
-// Importar 'api' desde apiService.js (requiere type="module" en HTML)
-import { api } from './apiService.js';
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log("=== PÁGINA AGREGAR INFO CARGADA ==="); 
@@ -470,7 +468,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (result.isConfirmed) {
                     localStorage.removeItem('currentUser');
                     localStorage.removeItem('currentUserRole');
-                    window.location.href = '../html/index.html';
+                    window.location.href = '../index.html';
                 }
             });
         });

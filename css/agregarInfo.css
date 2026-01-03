@@ -1,7 +1,3 @@
-/* ====================================================== 
-  ESTILOS ESPECÍFICOS PARA LA PÁGINA DE AGREGAR INFORMACIÓN
-  (VERSIÓN COMPLETA Y CORREGIDA)
-  ====================================================== */
 
 .content-wrapper {
     position: relative;
@@ -340,9 +336,6 @@ input:checked + .slider:before {
     transform: translateX(24px);
 }
 
-/* ======================================================
-  ESTILOS CRÍTICOS PARA MODALES DE AGREGAR (NUEVO DISEÑO)
-  ====================================================== */
 
 /* --- Modal base (Overlay) --- */
 .modal {
@@ -364,7 +357,7 @@ input:checked + .slider:before {
     display: flex;
 }
 
-/* --- Contenido del modal (el cuadro blanco) --- */
+
 .modal-content {
     background: white;
     border-radius: 12px;
@@ -379,11 +372,10 @@ input:checked + .slider:before {
     flex-direction: column;
 }
 
-/* --- Encabezado del modal (NUEVO DISEÑO) --- */
 .modal-header {
     padding: 20px 24px;
     border-bottom: 1px solid #e5e7eb;
-    background: #f9fafb; /* Fondo gris muy claro */
+    background: #f9fafb;
     position: sticky; 
     top: 0; 
     z-index: 10;

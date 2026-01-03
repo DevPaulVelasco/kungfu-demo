@@ -1,6 +1,3 @@
-// Importar api (si usas módulos)
-import { api } from './apiService.js';
-
 document.addEventListener('DOMContentLoaded', () => {
     console.log("=== PÁGINA PAGOS CARGADA ===");
 
@@ -51,6 +48,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 iconHtml = '<div class="confirm-icon success-icon"><i class="fas fa-check-circle"></i></div>'; 
             } else if (icon === 'error') {
                 iconHtml = '<div class="confirm-icon error-icon"><i class="fas fa-times-circle"></i></div>';
+            } else if (icon === 'warning') { // Agregado para warnings
+                iconHtml = '<div class="confirm-icon warning-icon"><i class="fas fa-exclamation-triangle"></i></div>';
             }
 
             confirmModalContent.innerHTML = `
@@ -301,9 +300,10 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- Función para formatear fecha ---
     function formatearFecha(fechaStr) {
-        const fecha = new Date(fechaStr);
+        // Asegura que la fecha se formatee correctamente incluso con problemas de zona horaria
+        const date = new Date(fechaStr + 'T00:00:00'); 
         const opciones = { year: 'numeric', month: 'long', day: 'numeric' };
-        return fecha.toLocaleDateString('es-ES', opciones);
+        return date.toLocaleDateString('es-ES', opciones);
     }
 
     // --- Imprimir Reporte ---
@@ -322,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const fechaFin = formatearFecha(fechaFinInput.value);
         const rango = `${fechaInicio} al ${fechaFin}`;
 
+        // Construcción del HTML para el print-container
         let tablaHTML = `
             <div class="print-title">Reporte de Pagos</div>
             <div class="print-date">Período: ${rango}</div>
@@ -359,9 +360,17 @@ document.addEventListener('DOMContentLoaded', () => {
             </table>
         `;
 
+        // Paso 1: Insertar el contenido
         printContainer.innerHTML = tablaHTML;
+        
+        // Paso 2: Llamar a la impresión
         window.print();
-        printContainer.innerHTML = '';
+        
+        // 💡 CORRECCIÓN CRÍTICA: Añadir un retraso antes de borrar el contenido
+        // Esto permite que la cola de impresión del navegador capture el DOM renderizado
+        setTimeout(() => {
+            printContainer.innerHTML = '';
+        }, 300); // 300ms suelen ser suficientes para que el navegador procese la impresión
     }
 
     // --- Guardar Reporte ---
@@ -413,7 +422,8 @@ document.addEventListener('DOMContentLoaded', () => {
     btnGuardarConfig?.addEventListener('click', guardarConfiguracion);
     btnCalcularPagos?.addEventListener('click', calcularPagos);
     btnGuardarReporte?.addEventListener('click', guardarReporte);
-    btnPrintReporte?.addEventListener('click', imprimirReporte);
+    // Asignación de la función de impresión
+    btnPrintReporte?.addEventListener('click', imprimirReporte); 
 
     // Navegación entre secciones
     document.querySelectorAll('.pago-nav .nav-button').forEach(button => {

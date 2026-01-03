@@ -1,4 +1,3 @@
-import { api } from './apiService.js';
 
 document.addEventListener('DOMContentLoaded', function() {
     
@@ -283,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (result.isConfirmed) {
                         localStorage.removeItem('currentUser');
                         localStorage.removeItem('currentUserRole');
-                        window.location.href = 'index.html';
+                        window.location.href = '../index.html';
                     }
                 });
             });

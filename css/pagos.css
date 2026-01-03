@@ -369,71 +369,72 @@ tbody tr:hover {
     margin: 0.5in;
 }
 
+/* =========================================== */
+/* === BLOQUE DE IMPRESIÓN CORREGIDO (CSS) === */
+/* =========================================== */
+
+@page {
+    size: portrait;
+    margin: 0.5in;
+}
+
 @media print {
-    /* Oculta todo por defecto */
-    body * {
-        visibility: hidden;
+    /* 1. Ocultar la interfaz que NO se necesita */
+    #sidebar-container,
+    .blob_derecha,
+    .pago-nav,
+    .header,
+    .pago-section.active .card:not(:last-child), /* Oculta solo la card de configuración/botones */
+    .action-buttons {
+        display: none !important;
     }
 
-    /* Mostrar solo el contenedor de impresión */
+    /* 2. Forzar al navegador a imprimir fondos y colores */
+    /* Esto ayuda a asegurar la visibilidad de los bordes y fondos de la tabla */
+    body {
+        -webkit-print-color-adjust: exact !important;
+        color-adjust: exact !important;
+        background-color: white !important;
+    }
+    
+    /* 3. Mostrar EXCLUSIVAMENTE el contenedor de impresión */
+    body * {
+        visibility: hidden; /* Oculta todo lo que no esté en la lista de exclusión */
+    }
+
     #print-container,
     #print-container * {
         visibility: visible;
+        color: #000; /* Asegura color de texto negro */
     }
 
-    /* Estilos para el contenedor de impresión */
     #print-container {
         position: absolute;
         left: 0;
         top: 0;
         width: 100%;
+        margin: 0;
+        padding: 0;
     }
 
-    /* Estilos para el título */
-    .print-title {
-        text-align: center;
-        font-size: 24px;
-        font-weight: bold;
-        margin-bottom: 10px;
-        color: #000;
-    }
-
-    /* Estilos para la fecha */
-    .print-date {
-        text-align: center;
-        font-size: 14px;
-        margin-bottom: 20px;
-        color: #333;
-    }
-
-    /* Estilos para la tabla de impresión */
+    /* 4. Estilos de la tabla de impresión (Mantener los tuyos, agregando !important) */
     .print-table {
         width: 100%;
         border-collapse: collapse;
+        margin-top: 15px;
+        /* Asegurarse que la tabla sea visible */
+        visibility: visible !important;
     }
 
+    .print-table th, .print-table td {
+        border: 1px solid #000 !important; /* Bordes visibles */
+        padding: 8px;
+        font-size: 10px;
+    }
+    
     .print-table thead {
-        background-color: #f5f5f5;
-    }
-
-    .print-table th {
-        padding: 12px;
-        text-align: center;
-        font-size: 12px;
-        font-weight: 600;
-        color: #000;
-        border-bottom: 2px solid #333;
-    }
-
-    .print-table td {
-        padding: 10px;
-        text-align: center;
-        font-size: 11px;
-        color: #000;
-        border-bottom: 1px solid #ccc;
-    }
-
-    .print-table tbody tr:hover {
-        background-color: transparent;
+        background-color: #f5f5f5 !important;
+        -webkit-print-color-adjust: exact !important;
+        color-adjust: exact !important;
     }
 }
